@@ -1,0 +1,14 @@
+{
+  "name": "MultiFrios Comercial",
+  "short_name": "MultiFrios",
+  "description": "Gerenciador Comercial MultiFrios",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#1a2744",
+  "theme_color": "#1a2744",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "https://i.ibb.co/qL8qk9j1/image-1.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "https://i.ibb.co/qL8qk9j1/image-1.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>MultiFrios Comercial</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1a2744">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="MultiFrios">
+  <link rel="apple-touch-icon" href="https://i.ibb.co/qL8qk9j1/image-1.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="https://i.ibb.co/qL8qk9j1/image-1.png">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    :root {
+      --bg: #f1f5f9; --surface: #ffffff; --primary: #1a2744; --accent: #2563eb;
+      --green: #059669; --red: #dc2626; --orange: #d97706; --text: #0f172a;
+      --text-secondary: #64748b; --radius: 16px; --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg); color: var(--text);
+      padding-bottom: calc(72px + var(--safe-bottom));
+      min-height: 100vh; font-size: 16px; line-height: 1.5;
+    }
+    .topbar {
+      background: var(--primary); color: #fff;
+      padding: 14px 18px; padding-top: calc(14px + env(safe-area-inset-top, 0px));
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .topbar h1 { font-size: 1.1rem; font-weight: 700; }
+    .topbar .subtitle { font-size: 0.7rem; opacity: 0.7; }
+    .bottom-tabs {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: #fff; display: flex;
+      padding: 6px 0 calc(6px + env(safe-area-inset-bottom, 0px));
+      z-index: 100; box-shadow: 0 -2px 12px rgba(0,0,0,0.1);
+    }
+    .tab-btn {
+      flex: 1; display: flex; flex-direction: column; align-items: center;
+      gap: 2px; border: none; background: none; cursor: pointer;
+      padding: 6px 4px; min-height: 52px; color: #94a3b8;
+      font-family: inherit; transition: color 0.2s;
+    }
+    .tab-btn .tab-icon { font-size: 1.4rem; }
+    .tab-btn .tab-label { font-size: 0.6rem; font-weight: 500; white-space: nowrap; }
+    .tab-btn.active { color: var(--accent); }
+    .page { display: none; padding: 16px 16px 24px; }
+    .page.active { display: block; }
+    .page-title { font-size: 1.3rem; font-weight: 700; margin-bottom: 16px; color: var(--text); }
+    .back-link { cursor: pointer; font-size: 0.9rem; color: var(--accent); margin-bottom: 12px; display: inline-block; }
+    .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    .metric-card {
+      background: var(--surface); border-radius: var(--radius); padding: 18px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04); border-left: 5px solid var(--accent);
+    }
+    .metric-card .label { font-size: 0.7rem; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 4px; }
+    .metric-card .value { font-size: 1.8rem; font-weight: 700; }
+    .metric-card.blue { border-left-color: var(--accent); }
+    .metric-card.green { border-left-color: var(--green); }
+    .metric-card.orange { border-left-color: var(--orange); }
+    .metric-card.red { border-left-color: var(--red); }
+    .card {
+      background: var(--surface); border-radius: var(--radius); padding: 18px;
+      margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+    .card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      border: none; border-radius: 12px; padding: 14px 20px; font-size: 1rem;
+      font-weight: 600; cursor: pointer; display: inline-flex; align-items: center;
+      justify-content: center; gap: 6px; min-height: 50px; font-family: inherit;
+    }
+    .btn:active { opacity: 0.7; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-success { background: var(--green); color: #fff; }
+    .btn-danger { background: var(--red); color: #fff; }
+    .btn-outline { background: transparent; border: 2px solid #e2e8f0; color: var(--text); }
+    .btn-sm { padding: 10px 16px; font-size: 0.85rem; min-height: 42px; }
+    .btn-block { width: 100%; }
+    .btn-row { display: flex; gap: 10px; }
+    .btn-row .btn { flex: 1; }
+    .badge {
+      display: inline-block; padding: 4px 12px; border-radius: 20px;
+      font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+    }
+    .badge.pendente { background: #fef3c7; color: #92400e; }
+    .badge.concluido { background: #d1fae5; color: #065f46; }
+    .badge.cancelado { background: #fee2e2; color: #991b1b; }
+    .badge.padrao { background: #f1f5f9; color: #475569; }
+    .badge.padrão { background: #dbeafe; color: #1e40af; }
+    .badge.sob-medida { background: #f3e8ff; color: #6b21a8; }
+    .record-list { display: flex; flex-direction: column; gap: 10px; }
+    .record {
+      background: var(--surface); border-radius: 14px; padding: 14px 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04); border-left: 4px solid var(--accent);
+    }
+    .record .row { display: flex; justify-content: space-between; padding: 4px 0; font-size: 0.88rem; gap: 8px; }
+    .record .row + .row { border-top: 1px solid #f1f5f9; }
+    .record .row .label { color: var(--text-secondary); font-weight: 500; }
+    .record .row .value { font-weight: 600; text-align: right; flex: 1; }
+    .record .actions {
+      display: flex; gap: 8px; justify-content: flex-end;
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid #f1f5f9;
+    }
+    .record .actions button {
+      min-width: 48px; min-height: 48px; border: none; background: #f8fafc;
+      border-radius: 12px; font-size: 1.2rem; display: flex; align-items: center; justify-content: center;
+    }
+    .record .actions button:active { background: #e2e8f0; }
+    .empty-state { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 0.9rem; }
+    .kanban-tabs { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 14px; padding-bottom: 4px; }
+    .kanban-tabs::-webkit-scrollbar { display: none; }
+    .kanban-tab {
+      flex: 0 0 auto; padding: 10px 18px; border-radius: 20px; font-size: 0.82rem;
+      font-weight: 600; background: #e2e8f0; border: none; cursor: pointer; white-space: nowrap; min-height: 40px;
+    }
+    .kanban-tab.active { background: var(--accent); color: #fff; }
+    .kanban-tab .count { background: rgba(0,0,0,0.08); border-radius: 10px; padding: 0 7px; margin-left: 4px; font-size: 0.7rem; }
+    .kanban-col { display: none; }
+    .kanban-col.active { display: block; }
+    .kanban-card {
+      background: var(--surface); border-radius: 14px; padding: 14px 16px;
+      margin-bottom: 10px; border-left: 4px solid var(--accent);
+    }
+    .kanban-card h4 { font-size: 0.95rem; margin-bottom: 4px; }
+    .kanban-card p { font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 2px; }
+    .kanban-card .valor { font-weight: 700; color: var(--accent); font-size: 1rem; }
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(15,23,42,0.6); display: none; justify-content: flex-end;
+      align-items: flex-end; z-index: 200;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal {
+      background: #fff; border-radius: 20px 20px 0 0; width: 100%;
+      max-height: 92vh; overflow-y: auto; animation: slideUp 0.3s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .modal-header {
+      padding: 18px 20px; border-bottom: 1px solid #e2e8f0; display: flex;
+      justify-content: space-between; align-items: center; position: sticky; top: 0; background: #fff;
+    }
+    .modal-title { font-size: 1.1rem; font-weight: 700; }
+    .modal-close {
+      width: 44px; height: 44px; background: #f1f5f9; border: none; border-radius: 50%;
+      font-size: 1.3rem; display: flex; align-items: center; justify-content: center; color: var(--text-secondary);
+    }
+    .modal-body { padding: 20px; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-weight: 600; font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 5px; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; padding: 14px 16px; border: 2px solid #e2e8f0; border-radius: 12px;
+      font-size: 16px; font-family: inherit; background: #fff;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--accent); outline: none; }
+    .form-group textarea { resize: vertical; min-height: 80px; }
+    .modal-footer { padding: 16px 20px 24px; border-top: 1px solid #e2e8f0; display: flex; gap: 10px; }
+    .modal-footer .btn { flex: 1; }
+    .toast {
+      position: fixed; top: 20px; left: 16px; right: 16px; padding: 14px 20px;
+      border-radius: 14px; color: #fff; font-weight: 600; z-index: 300;
+      display: none; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    }
+    .toast.success { background: var(--green); }
+    .toast.error { background: var(--red); }
+    .loader {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(255,255,255,0.85); display: none; justify-content: center;
+      align-items: center; z-index: 250; flex-direction: column; gap: 16px;
+    }
+    .loader .spinner { width: 48px; height: 48px; border: 5px solid #e2e8f0; border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .chart-box { height: 220px; position: relative; }
+    .charts-grid { display: flex; flex-direction: column; gap: 14px; }
+    .tag {
+      display: inline-block; padding: 3px 10px; border-radius: 12px;
+      font-size: 0.7rem; font-weight: 600; margin-left: 4px;
+    }
+    .tag.padrao { background: #dbeafe; color: #1e40af; }
+    .tag.sob-medida { background: #f3e8ff; color: #6b21a8; }
+    .preco-destaque { font-size: 1.1rem; font-weight: 700; color: var(--green); }
+    .item-proposta {
+      background: #f8fafc; border-radius: 12px; padding: 12px 14px; margin-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .item-proposta .info { flex: 1; }
+    .item-proposta .info .nome { font-weight: 600; font-size: 0.9rem; }
+    .item-proposta .info .detalhes { font-size: 0.78rem; color: var(--text-secondary); }
+    .item-proposta .total-item { font-weight: 700; font-size: 1rem; color: var(--accent); }
+    .item-proposta .remove-item {
+      width: 36px; height: 36px; border: none; background: #fee2e2;
+      border-radius: 50%; font-size: 1rem; display: flex; align-items: center; justify-content: center;
+      margin-left: 8px; color: var(--red);
+    }
+    .total-proposta {
+      background: #d1fae5; border-radius: 12px; padding: 16px;
+      text-align: center; font-size: 1.4rem; font-weight: 700; color: var(--green);
+      margin: 12px 0;
+    }
+    .select-produto {
+      width: 100%; padding: 10px 14px; border: 2px solid #e2e8f0; border-radius: 12px;
+      font-size: 16px; background: #fff; margin-bottom: 10px;
+    }
+    .qtd-input {
+      width: 80px; padding: 8px 10px; border: 2px solid #e2e8f0; border-radius: 8px;
+      font-size: 16px; text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div><h1>MultiFrios</h1><div class="subtitle">Gerenciador Comercial</div></div>
+    <div id="statusConexao" style="font-size:0.7rem;opacity:0.8;">⚡ online</div>
+  </header>
+
+  <main id="app">
+    <!-- DASHBOARD -->
+    <section id="page-dashboard" class="page active">
+      <div class="page-title">📊 Dashboard</div>
+      <div class="metrics" id="metricCards">
+        <div class="metric-card blue"><div class="label">Total Clientes</div><div class="value" id="mTotalClientes">—</div></div>
+        <div class="metric-card green"><div class="label">Oport. Abertas</div><div class="value" id="mOportunidades">—</div></div>
+        <div class="metric-card orange"><div class="label">Visitas Hoje</div><div class="value" id="mVisitasHoje">—</div></div>
+        <div class="metric-card red"><div class="label">Tarefas Pendentes</div><div class="value" id="mTarefasPendentes">—</div></div>
+      </div>
+      <div class="card" id="cardTarefasDash">
+        <div class="card-header"><h3>📋 Tarefas Recentes</h3>
+          <select id="filtroTarefaDash" style="padding:8px 12px;border:2px solid #e2e8f0;border-radius:10px;font-size:0.8rem;min-height:40px;" onchange="carregarDashboard()">
+            <option value="">Todas</option><option value="Pendente">Pendente</option><option value="Concluído">Concluído</option>
+          </select>
+        </div>
+        <div class="record-list" id="listaTarefasDash"><div class="empty-state">Carregando...</div></div>
+      </div>
+      <div class="card">
+        <h3>⏰ Oportunidades Paradas</h3>
+        <div class="record-list" id="listaOportunidadesParadas"><div class="empty-state">Carregando...</div></div>
+      </div>
+    </section>
+
+    <!-- KANBAN -->
+    <section id="page-kanban" class="page">
+      <div class="page-title">🎯 Kanban Comercial</div>
+      <div class="kanban-tabs" id="kanbanTabs"></div>
+      <div id="kanbanColunas"></div>
+    </section>
+
+    <!-- CLIENTES -->
+    <section id="page-clientes" class="page">
+      <div class="page-title" style="display:flex;justify-content:space-between;align-items:center;">
+        👥 Clientes <button class="btn btn-success btn-sm" onclick="abrirModal('modalCliente')">+</button>
+      </div>
+      <input type="search" placeholder="🔍 Buscar..." oninput="filtrarClientes(this.value)" style="width:100%;padding:14px 16px;border:2px solid #e2e8f0;border-radius:12px;font-size:16px;margin-bottom:12px;">
+      <div class="record-list" id="listaClientes"><div class="empty-state">Carregando...</div></div>
+    </section>
+
+    <!-- TAREFAS -->
+    <section id="page-tarefas" class="page">
+      <div class="page-title" style="display:flex;justify-content:space-between;align-items:center;">
+        ✅ Tarefas <button class="btn btn-success btn-sm" onclick="abrirModal('modalTarefa')">+</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+        <input type="search" placeholder="🔍 Buscar..." id="buscaTarefa" oninput="filtrarTarefas()" style="flex:1;padding:12px 14px;border:2px solid #e2e8f0;border-radius:10px;font-size:16px;min-width:100px;">
+        <select id="filtroStatusTarefa" onchange="filtrarTarefas()" style="padding:12px;border:2px solid #e2e8f0;border-radius:10px;font-size:0.85rem;"><option value="">Status</option><option value="Pendente">Pendente</option><option value="Concluído">Concluído</option></select>
+      </div>
+      <div class="record-list" id="listaTarefas"><div class="empty-state">Carregando...</div></div>
+    </section>
+
+    <!-- MAIS -->
+    <section id="page-mais" class="page">
+      <div class="page-title">📋 Mais</div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button class="btn btn-outline btn-block" onclick="navegarPara('oportunidades')" style="justify-content:flex-start;gap:12px;">💼 Oportunidades</button>
+        <button class="btn btn-outline btn-block" onclick="navegarPara('visitas')" style="justify-content:flex-start;gap:12px;">🚗 Visitas Técnicas</button>
+        <button class="btn btn-outline btn-block" onclick="navegarPara('projetos')" style="justify-content:flex-start;gap:12px;">📁 Projetos</button>
+        <button class="btn btn-outline btn-block" onclick="navegarPara('relatorios')" style="justify-content:flex-start;gap:12px;">📈 Relatórios</button>
+        <button class="btn btn-outline btn-block" onclick="navegarPara('produtos')" style="justify-content:flex-start;gap:12px;border-color:var(--accent);color:var(--accent);">📦 Produtos</button>
+        <button class="btn btn-outline btn-block" onclick="navegarPara('consulta-precos')" style="justify-content:flex-start;gap:12px;border-color:var(--green);color:var(--green);">🔍 Consulta de Preços</button>
+        <button class="btn btn-outline btn-block" onclick="navegarPara('propostas')" style="justify-content:flex-start;gap:12px;border-color:var(--orange);color:var(--orange);">📄 Propostas Comerciais</button>
+      </div>
+    </section>
+
+    <!-- PÁGINAS SECUNDÁRIAS EXISTENTES -->
+    <section id="page-oportunidades" class="page">
+      <div class="page-title" style="display:flex;justify-content:space-between;align-items:center;">
+        <span onclick="voltarPara('mais')" class="back-link">⬅️ Oportunidades</span>
+        <button class="btn btn-success btn-sm" onclick="abrirModal('modalOportunidade')">+</button>
+      </div>
+      <input type="search" placeholder="🔍 Buscar..." id="buscaOportunidade" oninput="filtrarOportunidades(this.value)" style="width:100%;padding:14px 16px;border:2px solid #e2e8f0;border-radius:12px;font-size:16px;margin-bottom:12px;">
+      <div class="record-list" id="listaOportunidades"><div class="empty-state">Carregando...</div></div>
+    </section>
+    <section id="page-visitas" class="page">
+      <div class="page-title" style="display:flex;justify-content:space-between;align-items:center;">
+        <span onclick="voltarPara('mais')" class="back-link">⬅️ Visitas</span>
+        <button class="btn btn-success btn-sm" onclick="abrirModal('modalVisita')">+</button>
+      </div>
+      <input type="search" placeholder="🔍 Buscar..." id="buscaVisita" oninput="filtrarVisitas(this.value)" style="width:100%;padding:14px 16px;border:2px solid #e2e8f0;border-radius:12px;font-size:16px;margin-bottom:12px;">
+      <div class="record-list" id="listaVisitas"><div class="empty-state">Carregando...</div></div>
+    </section>
+    <section id="page-projetos" class="page">
+      <div class="page-title" style="display:flex;justify-content:space-between;align-items:center;">
+        <span onclick="voltarPara('mais')" class="back-link">⬅️ Projetos</span>
+        <button class="btn btn-success btn-sm" onclick="abrirModal('modalProjeto')">+</button>
+      </div>
+      <input type="search" placeholder="🔍 Buscar..." id="buscaProjeto" oninput="filtrarProjetos(this.value)" style="width:100%;padding:14px 16px;border:2px solid #e2e8f0;border-radius:12px;font-size:16px;margin-bottom:12px;">
+      <div class="record-list" id="listaProjetos"><div class="empty-state">Carregando...</div></div>
+    </section>
+    <section id="page-relatorios" class="page">
+      <div class="page-title"><span onclick="voltarPara('mais')" class="back-link">⬅️ Relatórios</span></div>
+      <div class="charts-grid">
+        <div class="card"><h3>💰 Faturamento</h3><div class="chart-box"><canvas id="grafFat"></canvas></div></div>
+        <div class="card"><h3>🔵 Funil</h3><div class="chart-box"><canvas id="grafEtapas"></canvas></div></div>
+        <div class="card"><h3>📊 Performance</h3><div class="chart-box"><canvas id="grafPerf"></canvas></div></div>
+        <div class="card"><h3>🎯 Origens</h3><div class="chart-box"><canvas id="grafOrig"></canvas></div></div>
+      </div>
+    </section>
+
+    <!-- ===== NOVA: PRODUTOS ===== -->
+    <section id="page-produtos" class="page">
+      <div class="page-title" style="display:flex;justify-content:space-between;align-items:center;">
+        <span onclick="voltarPara('mais')" class="back-link">⬅️ Produtos</span>
+        <button class="btn btn-success btn-sm" onclick="abrirModal('modalProduto')">+</button>
+      </div>
+      <input type="search" placeholder="🔍 Buscar produtos..." id="buscaProduto" oninput="filtrarProdutos(this.value)" style="width:100%;padding:14px 16px;border:2px solid #e2e8f0;border-radius:12px;font-size:16px;margin-bottom:12px;">
+      <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+        <select id="filtroTipoProduto" onchange="filtrarProdutos(document.getElementById('buscaProduto').value)" style="flex:1;padding:10px;border:2px solid #e2e8f0;border-radius:10px;font-size:0.85rem;min-height:40px;">
+          <option value="">Todos os tipos</option><option value="Padrão">Padrão</option><option value="Sob Medida">Sob Medida</option>
+        </select>
+        <select id="filtroCategoriaProduto" onchange="filtrarProdutos(document.getElementById('buscaProduto').value)" style="flex:1;padding:10px;border:2px solid #e2e8f0;border-radius:10px;font-size:0.85rem;min-height:40px;">
+          <option value="">Todas categorias</option>
+        </select>
+      </div>
+      <div class="record-list" id="listaProdutos"><div class="empty-state">Carregando...</div></div>
+    </section>
+
+    <!-- ===== NOVA: CONSULTA DE PREÇOS ===== -->
+    <section id="page-consulta-precos" class="page">
+      <div class="page-title"><span onclick="voltarPara('mais')" class="back-link">⬅️ Consulta de Preços</span></div>
+      <input type="search" placeholder="🔍 Digite o nome do produto..." id="buscaPreco" oninput="filtrarConsultaPrecos(this.value)" style="width:100%;padding:16px 18px;border:2px solid var(--accent);border-radius:14px;font-size:18px;margin-bottom:16px;" autofocus>
+      <div class="record-list" id="listaConsultaPrecos">
+        <div class="empty-state">Digite o nome de um produto para consultar o preço</div>
+      </div>
+    </section>
+
+    <!-- ===== NOVA: PROPOSTAS ===== -->
+    <section id="page-propostas" class="page">
+      <div class="page-title" style="display:flex;justify-content:space-between;align-items:center;">
+        <span onclick="voltarPara('mais')" class="back-link">⬅️ Propostas</span>
+        <button class="btn btn-success btn-sm" onclick="navegarPara('proposta-nova')">+ Nova</button>
+      </div>
+      <div class="record-list" id="listaPropostas"><div class="empty-state">Carregando...</div></div>
+    </section>
+
+    <!-- ===== NOVA: CRIAR PROPOSTA ===== -->
+    <section id="page-proposta-nova" class="page">
+      <div class="page-title"><span onclick="voltarPara('propostas')" class="back-link">⬅️ Voltar</span></div>
+      
+      <div class="card">
+        <h3>📋 Dados da Proposta</h3>
+        <div class="form-group">
+          <label>Cliente</label>
+          <select id="propostaCliente" style="padding:14px 16px;border:2px solid #e2e8f0;border-radius:12px;font-size:16px;width:100%;"><option value="">Selecione...</option></select>
+        </div>
+        <div class="form-group">
+          <label>Observações</label>
+          <textarea id="propostaObs" placeholder="Condições de pagamento, prazo de entrega, etc."></textarea>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>🛒 Itens da Proposta</h3>
+          <button class="btn btn-primary btn-sm" onclick="abrirModal('modalAddItem')">+ Adicionar</button>
+        </div>
+        <div id="listaItensProposta">
+          <div class="empty-state">Nenhum item adicionado ainda.</div>
+        </div>
+        <div class="total-proposta" id="totalProposta">R$ 0,00</div>
+      </div>
+
+      <button class="btn btn-success btn-block" onclick="salvarProposta()" style="font-size:1.1rem;padding:18px;">
+        💾 Salvar Proposta
+      </button>
+    </section>
+  </main>
+
+  <!-- BOTTOM TABS -->
+  <nav class="bottom-tabs">
+    <button class="tab-btn active" data-page="dashboard" onclick="irPara('dashboard')"><span class="tab-icon">📊</span><span class="tab-label">Dashboard</span></button>
+    <button class="tab-btn" data-page="kanban" onclick="irPara('kanban')"><span class="tab-icon">🎯</span><span class="tab-label">Kanban</span></button>
+    <button class="tab-btn" data-page="clientes" onclick="irPara('clientes')"><span class="tab-icon">👥</span><span class="tab-label">Clientes</span></button>
+    <button class="tab-btn" data-page="tarefas" onclick="irPara('tarefas')"><span class="tab-icon">✅</span><span class="tab-label">Tarefas</span></button>
+    <button class="tab-btn" data-page="mais" onclick="irPara('mais')"><span class="tab-icon">📋</span><span class="tab-label">Mais</span></button>
+  </nav>
+
+  <!-- TOAST & LOADER -->
+  <div class="toast" id="toast"></div>
+  <div class="loader" id="loader"><div class="spinner"></div></div>
+
+  <!-- ===== MODAIS ===== -->
+
+  <!-- MODAL CLIENTE -->
+  <div class="modal-overlay" id="modalCliente"><div class="modal">
+    <div class="modal-header"><span class="modal-title" id="titModalCliente">Novo Cliente</span><button class="modal-close" onclick="fecharModal('modalCliente')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="cliId">
+      <div class="form-group"><label>Nome / Empresa</label><input type="text" id="cliNome" required></div>
+      <div class="form-group"><label>Responsável</label><input type="text" id="cliResp"></div>
+      <div class="form-group"><label>Telefone</label><input type="text" id="cliTel"></div>
+      <div class="form-group"><label>WhatsApp</label><input type="text" id="cliWhats"></div>
+      <div class="form-group"><label>E-mail</label><input type="email" id="cliEmail"></div>
+      <div class="form-group"><label>Cidade</label><input type="text" id="cliCidade"></div>
+      <div class="form-group"><label>Estado</label><input type="text" id="cliEstado" maxlength="2"></div>
+      <div class="form-group"><label>Segmento</label><input type="text" id="cliSeg"></div>
+      <div class="form-group"><label>Origem</label><select id="cliOrigem"><option>Instagram</option><option>Google</option><option>Indicação</option><option>Outros</option></select></div>
+      <div class="form-group"><label>Obs</label><textarea id="cliObs"></textarea></div>
+      <div class="modal-footer"><button class="btn btn-outline" onclick="fecharModal('modalCliente')">Cancelar</button><button class="btn btn-success" onclick="salvarCliente()">Salvar</button></div>
+    </div>
+  </div></div>
+
+  <!-- MODAL OPORTUNIDADE -->
+  <div class="modal-overlay" id="modalOportunidade"><div class="modal">
+    <div class="modal-header"><span class="modal-title" id="titModalOport">Nova Oportunidade</span><button class="modal-close" onclick="fecharModal('modalOportunidade')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="oppId">
+      <div class="form-group"><label>Cliente</label><select id="oppCli" style="padding:14px 16px;border:2px solid #e2e8f0;border-radius:12px;font-size:16px;width:100%;"></select></div>
+      <div class="form-group"><label>Responsável</label><input type="text" id="oppResp"></div>
+      <div class="form-group"><label>Tipo Projeto</label><input type="text" id="oppTipo"></div>
+      <div class="form-group"><label>Valor (R$)</label><input type="number" step="0.01" id="oppValor"></div>
+      <div class="form-group"><label>Probabilidade (%)</label><input type="number" id="oppProb" min="0" max="100"></div>
+      <div class="form-group"><label>Etapa</label><select id="oppEtapa" style="padding:14px 16px;border:2px solid #e2e8f0;border-radius:12px;font-size:16px;width:100%;"><option>Entrada</option><option>Atendimento</option><option>Diagnóstico</option><option>Projeto</option><option>Comercial</option><option>Resultado</option><option>Operação</option></select></div>
+      <div class="form-group"><label>Obs</label><textarea id="oppObs"></textarea></div>
+      <div class="modal-footer"><button class="btn btn-outline" onclick="fecharModal('modalOportunidade')">Cancelar</button><button class="btn btn-success" onclick="salvarOportunidade()">Salvar</button></div>
+    </div>
+  </div></div>
+
+  <!-- MODAL VISITA -->
+  <div class="modal-overlay" id="modalVisita"><div class="modal">
+    <div class="modal-header"><span class="modal-title">Nova Visita</span><button class="modal-close" onclick="fecharModal('modalVisita')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="visId">
+      <div class="form-group"><label>Empresa</label><input type="text" id="visEmpresa" required></div>
+      <div class="form-group"><label>Data</label><input type="date" id="visData" required></div>
+      <div class="form-group"><label>Responsável</label><input type="text" id="visResp"></div>
+      <div class="form-group"><label>Endereço</label><input type="text" id="visEnd"></div>
+      <div class="form-group"><label>Necessidade</label><input type="text" id="visNec"></div>
+      <div class="form-group"><label>Status</label><select id="visStatus" style="padding:14px 16px;border:2px solid #e2e8f0;border-radius:12px;font-size:16px;width:100%;"><option>Agendada</option><option>Realizada</option><option>Cancelada</option></select></div>
+      <div class="form-group"><label>Obs Técnicas</label><textarea id="visObs"></textarea></div>
+      <div class="modal-footer"><button class="btn btn-outline" onclick="fecharModal('modalVisita')">Cancelar</button><button class="btn btn-success" onclick="salvarVisita()">Salvar</button></div>
+    </div>
+  </div></div>
+
+  <!-- MODAL TAREFA -->
+  <div class="modal-overlay" id="modalTarefa"><div class="modal">
+    <div class="modal-header"><span class="modal-title" id="titModalTarefa">Nova Tarefa</span><button class="modal-close" onclick="fecharModal('modalTarefa')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="tarId">
+      <div class="form-group"><label>Responsável</label><input type="text" id="tarResp" required></div>
+      <div class="form-group"><label>Data Limite</label><input type="date" id="tarData" required></div>
+      <div class="form-group"><label>Cliente</label><input type="text" id="tarCli"></div>
+      <div class="form-group"><label>Descrição</label><input type="text" id="tarDesc" required></div>
+      <div class="form-group"><label>Status</label><select id="tarStatus" style="padding:14px 16px;border:2px solid #e2e8f0;border-radius:12px;font-size:16px;width:100%;"><option>Pendente</option><option>Concluído</option><option>Cancelado</option></select></div>
+      <div class="modal-footer"><button class="btn btn-outline" onclick="fecharModal('modalTarefa')">Cancelar</button><button class="btn btn-success" onclick="salvarTarefa()">Salvar</button></div>
+    </div>
+  </div></div>
+
+  <!-- MODAL PROJETO -->
+  <div class="modal-overlay" id="modalProjeto"><div class="modal">
+    <div class="modal-header"><span class="modal-title">Novo Projeto</span><button class="modal-close" onclick="fecharModal('modalProjeto')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="projId">
+      <div class="form-group"><label>Cliente</label><input type="text" id="projCli" required></div>
+      <div class="form-group"><label>Nome do Projeto</label><input type="text" id="projNome" required></div>
+      <div class="form-group"><label>Responsável</label><input type="text" id="projResp"></div>
+      <div class="form-group"><label>Equipe</label><input type="text" id="projEquipe"></div>
+      <div class="form-group"><label>Data Aprovação</label><input type="date" id="projDataApr"></div>
+      <div class="form-group"><label>Data Instalação</label><input type="date" id="projDataInst"></div>
+      <div class="form-group"><label>Status</label><select id="projStatus" style="padding:14px 16px;border:2px solid #e2e8f0;border-radius:12px;font-size:16px;width:100%;"><option>Pendente</option><option>Em Produção</option><option>Instalado</option><option>Cancelado</option></select></div>
+      <div class="form-group"><label>Obs</label><textarea id="projObs"></textarea></div>
+      <div class="modal-footer"><button class="btn btn-outline" onclick="fecharModal('modalProjeto')">Cancelar</button><button class="btn btn-success" onclick="salvarProjeto()">Salvar</button></div>
+    </div>
+  </div></div>
+
+  <!-- ===== NOVO MODAL: PRODUTO ===== -->
+  <div class="modal-overlay" id="modalProduto"><div class="modal">
+    <div class="modal-header"><span class="modal-title" id="titModalProduto">Novo Produto</span><button class="modal-close" onclick="fecharModal('modalProduto')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="proId">
+      <div class="form-group"><label>Nome do Produto *</label><input type="text" id="proNome" required></div>
+      <div class="form-group"><label>Categoria</label>
+        <select id="proCategoria" style="padding:14px 16px;border:2px solid #e2e8f0;border-radius:12px;font-size:16px;width:100%;">
+          <option value="">Selecione...</option><option>Coifa</option><option>Bancada</option><option>Duto</option><option>Estrutura</option><option>Grade</option><option>Porta</option><option>Janela</option><option>Suporte</option><option>Outro</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Tipo do Produto *</label>
+        <select id="proTipo" onchange="toggleTipoProduto()" style="padding:14px 16px;border:2px solid #e2e8f0;border-radius:12px;font-size:16px;width:100%;">
+          <option value="Padrão">Padrão (preço fixo)</option>
+          <option value="Sob Medida">Sob Medida (preço por metro)</option>
+        </select>
+      </div>
+      <div class="form-group" id="campoPrecoUnitario"><label>Preço Unitário (R$) *</label><input type="number" step="0.01" id="proPrecoUnit" min="0"></div>
+      <div class="form-group" id="campoPrecoMetro" style="display:none;"><label>Preço por Metro (R$) *</label><input type="number" step="0.01" id="proPrecoMetro" min="0"></div>
+      <div class="form-group"><label>Unidade</label>
+        <select id="proUnidade" style="padding:14px 16px;border:2px solid #e2e8f0;border-radius:12px;font-size:16px;width:100%;">
+          <option value="UN">UN (unidade)</option><option value="M">M (metro linear)</option>
+          <option value="M²">M² (metro quadrado)</option><option value="PÇ">PÇ (peça)</option><option value="KG">KG (quilo)</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Fornecedor</label><input type="text" id="proFornecedor"></div>
+      <div class="form-group"><label>Observações</label><textarea id="proObs" placeholder="Dimensões, materiais, acabamento..."></textarea></div>
+      <div class="modal-footer"><button class="btn btn-outline" onclick="fecharModal('modalProduto')">Cancelar</button><button class="btn btn-success" onclick="salvarProduto()">Salvar</button></div>
+    </div>
+  </div></div>
+
+  <!-- ===== NOVO MODAL: ADICIONAR ITEM NA PROPOSTA ===== -->
+  <div class="modal-overlay" id="modalAddItem"><div class="modal">
+    <div class="modal-header"><span class="modal-title">Adicionar Item</span><button class="modal-close" onclick="fecharModal('modalAddItem')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label>Produto</label>
+        <select id="itemProduto" onchange="onSelectItemProduto()" style="padding:14px 16px;border:2px solid #e2e8f0;border-radius:12px;font-size:16px;width:100%;">
+          <option value="">Selecione um produto...</option>
+        </select>
+      </div>
+      <div id="itemDetalhes" style="display:none;">
+        <div class="form-group"><label id="itemQtdLabel">Quantidade</label>
+          <input type="number" step="0.01" id="itemQtd" min="0.01" value="1" style="padding:14px 16px;border:2px solid #e2e8f0;border-radius:12px;font-size:16px;width:100%;">
+        </div>
+        <div class="form-group"><label>Preço Unitário (R$)</label>
+          <input type="number" step="0.01" id="itemPreco" min="0" style="padding:14px 16px;border:2px solid #e2e8f0;border-radius:12px;font-size:16px;width:100%;">
+        </div>
+        <div style="text-align:center;padding:16px;background:#f8fafc;border-radius:12px;margin-bottom:12px;">
+          <div style="font-size:0.85rem;color:var(--text-secondary);">Total deste item</div>
+          <div style="font-size:1.5rem;font-weight:700;color:var(--accent);" id="itemTotalPreview">R$ 0,00</div>
+        </div>
+        <button class="btn btn-success btn-block" onclick="adicionarItemProposta()">✅ Adicionar à Proposta</button>
+      </div>
+      <div id="itemSemProduto" style="display:block;">
+        <div class="empty-state">Selecione um produto para começar</div>
+      </div>
+    </div>
+  </div></div>
+
+  <script>
+    // ===== CONFIG =====
+    const GAS_URL = 'https://script.google.com/macros/s/https://script.google.com/macros/s/AKfycbwEYO9ola2E_yz4IVRwZc0b_OKn4-mWac5wgFOJzfPe4bmIxbUafaNv_lZlAHZ72KpS/exec/exec';
+    let dados = { clientes: [], oportunidades: [], visitas: [], tarefas: [], projetos: [], produtos: [], propostas: [] };
+    let chartInstances = {};
+    let kanbanColAtiva = 'Entrada';
+    let paginaAtual = 'dashboard';
+    let itensProposta = [];
+
+    // ===== API =====
+    async function api(action) {
+      try {
+        document.getElementById('statusConexao').textContent = '⏳ carregando...';
+        const res = await fetch(GAS_URL + '?action=' + action);
+        const json = await res.json();
+        if (json.erro) throw new Error(json.erro);
+        document.getElementById('statusConexao').textContent = '⚡ online';
+        return json;
+      } catch (e) {
+        document.getElementById('statusConexao').textContent = '⚠️ offline?';
+        throw e;
+      }
+    }
+
+    async function apiPost(action, dadosBody) {
+      try {
+        const res = await fetch(GAS_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action, dados: dadosBody }),
+          headers: { 'Content-Type': 'application/json' }
+        });
+        const json = await res.json();
+        if (json.erro) throw new Error(json.erro);
+        return json;
+      } catch (e) {
+        throw e;
+      }
+    }
+
+    // ===== UI HELPERS =====
+    function showLoad() { document.getElementById('loader').style.display = 'flex'; }
+    function hideLoad() { document.getElementById('loader').style.display = 'none'; }
+    function toast(msg, tipo = 'success') {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.className = 'toast ' + tipo;
+      t.style.display = 'block'; setTimeout(() => t.style.display = 'none', 3000);
+    }
+    function fmtData(v) { if (!v) return '-'; const p = String(v).split('T')[0].split('-'); return p.length === 3 ? p[2]+'/'+p[1]+'/'+p[0] : '-'; }
+    function badge(s) {
+      const st = String(s).toLowerCase();
+      if (st.includes('pend')) return 'pendente';
+      if (st.includes('concl')||st.includes('realiz')||st.includes('instal')) return 'concluido';
+      if (st.includes('canc')) return 'cancelado';
+      if (st.includes('padrão')||st.includes('padrao')) return 'padrão';
+      if (st.includes('sob med')||st.includes('sob-med')) return 'sob-medida';
+      return 'padrao';
+    }
+    function abrirModal(id) { document.getElementById(id).classList.add('show'); }
+    function fecharModal(id) { document.getElementById(id).classList.remove('show'); }
+    function toggleTipoProduto() {
+      const tipo = document.getElementById('proTipo').value;
+      document.getElementById('campoPrecoUnitario').style.display = tipo === 'Padrão' ? 'block' : 'none';
+      document.getElementById('campoPrecoMetro').style.display = tipo === 'Sob Medida' ? 'block' : 'none';
+    }
+
+    // ===== NAVEGAÇÃO =====
+    function irPara(pagina) {
+      paginaAtual = pagina;
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      const el = document.getElementById('page-' + pagina);
+      if (el) el.classList.add('active');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      const tb = document.querySelector('.tab-btn[data-page="' + pagina + '"]');
+      if (tb) tb.classList.add('active');
+      window.scrollTo(0, 0);
+      carregarPagina(pagina);
+    }
+
+    function navegarPara(pagina) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-' + pagina).classList.add('active');
+      window.scrollTo(0, 0);
+      carregarPagina(pagina);
+    }
+
+    function voltarPara(pagina) { irPara(pagina); }
+
+    function carregarPagina(pagina) {
+      if (pagina === 'dashboard') carregarDashboard();
+      if (pagina === 'kanban') carregarKanban();
+      if (pagina === 'clientes') carregarClientes();
+      if (pagina === 'tarefas') carregarTarefas();
+      if (pagina === 'oportunidades') carregarOportunidades();
+      if (pagina === 'visitas') carregarVisitas();
+      if (pagina === 'projetos') carregarProjetos();
+      if (pagina === 'relatorios') carregarRelatorios();
+      if (pagina === 'produtos') carregarProdutos();
+      if (pagina === 'consulta-precos') { /* só a busca */ }
+      if (pagina === 'propostas') carregarPropostas();
+      if (pagina === 'proposta-nova') carregarNovaProposta();
+    }
+
+    // ===== DASHBOARD =====
+    async function carregarDashboard() {
+      const filtro = document.getElementById('filtroTarefaDash').value || '';
+      try {
+        showLoad();
+        const res = await api('dashboard');
+        document.getElementById('mTotalClientes').textContent = res.totalClientes || 0;
+        document.getElementById('mOportunidades').textContent = res.totalOportunidades || 0;
+        document.getElementById('mVisitasHoje').textContent = res.visitasHoje || 0;
+        document.getElementById('mTarefasPendentes').textContent = res.tarefasPendentes || 0;
+        const tar = await api('tarefas');
+        dados.tarefas = tar.dados || [];
+        renderTarefasDash(dados.tarefas, filtro);
+        renderParadas(res.oportunidadesParadas || []);
+        hideLoad();
+      } catch (e) { hideLoad(); toast('Erro ao carregar dashboard', 'error'); }
+    }
+
+    function renderTarefasDash(lista, filtro) {
+      let f = lista;
+      if (filtro) f = f.filter(t => (t.Status || 'Pendente') === filtro);
+      f.sort((a,b) => (a.Status === 'Pendente' ? -1 : 1));
+      const el = document.getElementById('listaTarefasDash');
+      if (!f.length) { el.innerHTML = '<div class="empty-state">Nenhuma tarefa.</div>'; return; }
+      el.innerHTML = f.slice(0,10).map(t => {
+        const id = t.ID || t['ID Tarefa'] || '';
+        return '<div class="record' + (t.Status === 'Concluído' ? ' completed' : '') + '"><div class="row"><span class="label">' + (t['Responsável']||'-') + '</span><span class="value">' + fmtData(t.Data) + '</span></div><div class="row"><span class="label">' + (t.Cliente||'-') + '</span><span class="value"><span class="badge ' + badge(t.Status) + '">' + (t.Status||'Pendente') + '</span></span></div><div class="row"><span class="label">' + (t['Descrição']||'-') + '</span></div><div class="actions">' + (t.Status !== 'Concluído' ? '<button onclick="concluirTarefa(\'' + id + '\')" style="color:var(--green);">✓</button>' : '') + '<button onclick="editarTarefa(\'' + id + '\')">✏️</button><button onclick="excluirItem(\'tarefa\',\'' + id + '\')">❌</button></div></div>';
+      }).join('');
+    }
+
+    function renderParadas(lista) {
+      const el = document.getElementById('listaOportunidadesParadas');
+      if (!lista.length) { el.innerHTML = '<div class="empty-state">Tudo movimentado!</div>'; return; }
+      el.innerHTML = lista.map(o => '<div class="record"><div class="row"><span class="label">Cliente</span><span class="value">' + o.cliente + '</span></div><div class="row"><span class="label">Projeto</span><span class="value">' + o.projeto + '</span></div><div class="row"><span class="label">⏱ ' + o.dias + ' dias</span><span class="value" style="color:var(--red);font-weight:700;">' + o.etapa + '</span></div></div>').join('');
+    }
+
+    // ===== KANBAN =====
+    async function carregarKanban() {
+      try { showLoad(); const r = await api('oportunidades'); dados.oportunidades = r.dados||[]; renderKanban(); hideLoad(); } catch(e) { hideLoad(); }
+    }
+    function renderKanban() {
+      const colunas = ['Entrada','Atendimento','Diagnóstico','Projeto','Comercial','Resultado','Operação'];
+      document.getElementById('kanbanTabs').innerHTML = colunas.map(c => '<button class="kanban-tab' + (c===kanbanColAtiva?' active':'') + '" onclick="mudarColuna(\'' + c + '\')">' + c + ' <span class="count" id="kc-' + c + '">0</span></button>').join('');
+      const cont = {}; colunas.forEach(c => cont[c]=0);
+      document.getElementById('kanbanColunas').innerHTML = colunas.map(c => '<div class="kanban-col' + (c===kanbanColAtiva?' active':'') + '" id="col-' + c + '"></div>').join('');
+      dados.oportunidades.forEach(o => {
+        let etapa = o.Etapa || 'Entrada'; const match = colunas.find(c => c.toLowerCase() === etapa.toLowerCase()); etapa = match || 'Entrada'; cont[etapa]++;
+        const el = document.getElementById('col-' + etapa);
+        if (el) el.innerHTML += '<div class="kanban-card"><h4>' + (o.Cliente||'Sem Nome') + '</h4><p><b>Projeto:</b> ' + (o['Tipo Projeto']||'-') + '</p><p class="valor">R$ ' + Number(o['Valor Estimado']||0).toLocaleString('pt-BR',{minFraction:2}) + '</p><p>👤 ' + (o['Responsável']||'-') + '</p><div style="text-align:right;margin-top:6px;"><button onclick="editarOportunidade(\'' + (o.ID||o['ID Oportunidade']||'') + '\')" style="background:none;border:none;font-size:1.2rem;padding:8px;">✏️</button></div></div>';
+      });
+      colunas.forEach(c => { const k = document.getElementById('kc-'+c); if (k) k.textContent = cont[c]; });
+    }
+    function mudarColuna(col) { kanbanColAtiva = col; renderKanban(); }
+
+    // ===== CLIENTES =====
+    async function carregarClientes() { try { showLoad(); const r = await api('clientes'); dados.clientes = r.dados||[]; filtrarClientes(''); hideLoad(); } catch(e) { hideLoad(); } }
+    function filtrarClientes(termo) {
+      const f = dados.clientes.filter(c => JSON.stringify(c).toLowerCase().includes(termo.toLowerCase()));
+      const el = document.getElementById('listaClientes');
+      if (!f.length) { el.innerHTML = '<div class="empty-state">Nenhum cliente.</div>'; return; }
+      el.innerHTML = f.map(c => {
+        const id = c.ID||c['ID Cliente']||'';
+        return '<div class="record"><div class="row"><span class="label">' + (c.Cliente||c.Empresa||'-') + '</span><span class="value">' + (c['Responsável']||'-') + '</span></div><div class="row"><span class="label">' + (c.Telefone||'-') + '</span><span class="value">' + (c.Cidade||'-') + '/' + (c.Estado||'-') + '</span></div><div class="row"><span class="label">' + (c.Segmento||'-') + '</span><span class="value">📅 ' + fmtData(c['Último Contato']) + '</span></div><div class="actions"><button onclick="editarCliente(\'' + id + '\')">✏️</button><button onclick="excluirItem(\'cliente\',\'' + id + '\')">❌</button></div></div>';
+      }).join('');
+    }
+    async function salvarCliente() {
+      const obj = { id:document.getElementById('cliId').value, Cliente:document.getElementById('cliNome').value, 'Responsável':document.getElementById('cliResp').value, Telefone:document.getElementById('cliTel').value, WhatsApp:document.getElementById('cliWhats').value, 'E-mail':document.getElementById('cliEmail').value, Cidade:document.getElementById('cliCidade').value, Estado:document.getElementById('cliEstado').value, Segmento:document.getElementById('cliSeg').value, 'Origem do Contato':document.getElementById('cliOrigem').value, Observações:document.getElementById('cliObs').value, 'Último Contato':new Date().toISOString().split('T')[0] };
+      try { showLoad(); await apiPost('salvarCliente', obj); fecharModal('modalCliente'); toast('Cliente salvo!'); await carregarClientes(); hideLoad(); } catch(e) { hideLoad(); toast('Erro','error'); }
+    }
+    function editarCliente(id) {
+      const c = dados.clientes.find(i => String(i.ID||i['ID Cliente'])===String(id)); if (!c) return;
+      document.getElementById('cliId').value = id; document.getElementById('cliNome').value = c.Cliente||c.Empresa||'';
+      document.getElementById('cliResp').value = c['Responsável']||''; document.getElementById('cliTel').value = c.Telefone||'';
+      document.getElementById('cliWhats').value = c.WhatsApp||''; document.getElementById('cliEmail').value = c['E-mail']||c.Email||'';
+      document.getElementById('cliCidade').value = c.Cidade||''; document.getElementById('cliEstado').value = c.Estado||'';
+      document.getElementById('cliSeg').value = c.Segmento||''; document.getElementById('cliOrigem').value = c['Origem do Contato']||'Instagram';
+      document.getElementById('cliObs').value = c.Observações||''; abrirModal('modalCliente');
+    }
+
+    // ===== TAREFAS =====
+    async function carregarTarefas() { try { showLoad(); const r = await api('tarefas'); dados.tarefas = r.dados||[]; filtrarTarefas(); hideLoad(); } catch(e) { hideLoad(); } }
+    function filtrarTarefas() {
+      const termo = document.getElementById('buscaTarefa').value.toLowerCase();
+      const fStat = document.getElementById('filtroStatusTarefa').value;
+      let f = dados.tarefas.filter(t => { const mT = JSON.stringify(t).toLowerCase().includes(termo); const mS = !fStat || (t.Status||'Pendente')===fStat; return mT && mS; });
+      const el = document.getElementById('listaTarefas');
+      if (!f.length) { el.innerHTML = '<div class="empty-state">Nenhuma tarefa.</div>'; return; }
+      el.innerHTML = f.map(t => {
+        const id = t.ID||t['ID Tarefa']||'';
+        return '<div class="record' + (t.Status==='Concluído'?' completed':'') + '"><div class="row"><span class="label">' + (t['Responsável']||'-') + '</span><span class="value">' + fmtData(t.Data) + '</span></div><div class="row"><span class="label">' + (t.Cliente||'-') + '</span><span class="value"><span class="badge ' + badge(t.Status) + '">' + (t.Status||'Pendente') + '</span></span></div><div class="row"><span class="label">' + (t['Descrição']||'-') + '</span></div><div class="actions">' + (t.Status!=='Concluído'?'<button onclick="concluirTarefa(\'' + id + '\')" style="color:var(--green);">✓</button>':'') + '<button onclick="editarTarefa(\'' + id + '\')">✏️</button><button onclick="excluirItem(\'tarefa\',\'' + id + '\')">❌</button></div></div>';
+      }).join('');
+    }
+    async function concluirTarefa(id) {
+      const t = dados.tarefas.find(i => String(i.ID||i['ID Tarefa'])===String(id)); if (!t) return;
+      const obj = { id, 'Responsável':t['Responsável']||'', Data:t.Data||'', Cliente:t.Cliente||'', 'Descrição':t['Descrição']||'', Status:'Concluído' };
+      try { showLoad(); await apiPost('salvarTarefa', obj); toast('Tarefa concluída! 🎉'); await carregarTarefas(); if (paginaAtual==='dashboard') carregarDashboard(); hideLoad(); } catch(e) { hideLoad(); toast('Erro','error'); }
+    }
+    async function salvarTarefa() {
+      const obj = { id:document.getElementById('tarId').value, 'Responsável':document.getElementById('tarResp').value, Data:document.getElementById('tarData').value, Cliente:document.getElementById('tarCli').value, 'Descrição':document.getElementById('tarDesc').value, Status:document.getElementById('tarStatus').value };
+      try { showLoad(); await apiPost('salvarTarefa', obj); fecharModal('modalTarefa'); toast('Tarefa salva!'); await carregarTarefas(); if (paginaAtual==='dashboard') carregarDashboard(); hideLoad(); } catch(e) { hideLoad(); toast('Erro','error'); }
+    }
+    function editarTarefa(id) {
+      const t = dados.tarefas.find(i => String(i.ID||i['ID Tarefa'])===String(id)); if (!t) return;
+      document.getElementById('tarId').value = id; document.getElementById('tarResp').value = t['Responsável']||'';
+      document.getElementById('tarData').value = t.Data?t.Data.split('T')[0]:''; document.getElementById('tarCli').value = t.Cliente||'';
+      document.getElementById('tarDesc').value = t['Descrição']||''; document.getElementById('tarStatus').value = t.Status||'Pendente'; abrirModal('modalTarefa');
+    }
+
+    // ===== OPORTUNIDADES =====
+    async function carregarOportunidades() { try { showLoad(); const r = await api('oportunidades'); dados.oportunidades = r.dados||[]; filtrarOportunidades(''); hideLoad(); } catch(e) { hideLoad(); } }
+    function filtrarOportunidades(termo) {
+      const f = dados.oportunidades.filter(o => JSON.stringify(o).toLowerCase().includes(termo.toLowerCase()));
+      const el = document.getElementById('listaOportunidades');
+      if (!f.length) { el.innerHTML = '<div class="empty-state">Nenhuma.</div>'; return; }
+      el.innerHTML = f.map(o => {
+        const id = o.ID||o['ID Oportunidade']||'';
+        return '<div class="record"><div class="row"><span class="label">' + (o.Cliente||'-') + '</span><span class="value">' + (o['Tipo Projeto']||'-') + '</span></div><div class="row"><span class="label">R$ ' + Number(o['Valor Estimado']||0).toLocaleString('pt-BR',{minFraction:2}) + '</span><span class="value">' + (o.Probabilidade||0) + '% · ' + (o.Etapa||'Entrada') + '</span></div><div class="row"><span class="label">👤 ' + (o['Responsável']||'-') + '</span></div><div class="actions"><button onclick="editarOportunidade(\'' + id + '\')">✏️</button><button onclick="excluirItem(\'oportunidade\',\'' + id + '\')">❌</button></div></div>';
+      }).join('');
+    }
+    async function salvarOportunidade() {
+      const sel = document.getElementById('oppCli');
+      const obj = { id:document.getElementById('oppId').value, 'ID Cliente':sel.value, Cliente:sel.selectedIndex>0?sel.options[sel.selectedIndex].text.split(' (')[0]:'', 'Responsável':document.getElementById('oppResp').value, 'Tipo Projeto':document.getElementById('oppTipo').value, 'Valor Estimado':document.getElementById('oppValor').value, Probabilidade:document.getElementById('oppProb').value, Etapa:document.getElementById('oppEtapa').value, 'Data Última Atualização':new Date().toISOString().split('T')[0], Observações:document.getElementById('oppObs').value };
+      try { showLoad(); await apiPost('salvarOportunidade', obj); fecharModal('modalOportunidade'); toast('Oportunidade salva!'); await carregarOportunidades(); hideLoad(); } catch(e) { hideLoad(); toast('Erro','error'); }
+    }
+    function editarOportunidade(id) {
+      const o = dados.oportunidades.find(i => String(i.ID||i['ID Oportunidade'])===String(id)); if (!o) return;
+      popularSelectClientesOpp(); document.getElementById('oppId').value = id; document.getElementById('oppCli').value = o['ID Cliente']||'';
+      document.getElementById('oppResp').value = o['Responsável']||''; document.getElementById('oppTipo').value = o['Tipo Projeto']||'';
+      document.getElementById('oppValor').value = o['Valor Estimado']||''; document.getElementById('oppProb').value = o.Probabilidade||'';
+      document.getElementById('oppEtapa').value = o.Etapa||'Entrada'; document.getElementById('oppObs').value = o.Observações||''; abrirModal('modalOportunidade');
+    }
+    function popularSelectClientesOpp() {
+      const sel = document.getElementById('oppCli'); sel.innerHTML = '<option value="">Selecione...</option>';
+      dados.clientes.forEach(c => { const id = c.ID||c['ID Cliente']||''; sel.innerHTML += '<option value="' + id + '">' + (c.Cliente||c.Empresa||'') + ' (' + id + ')</option>'; });
+    }
+
+    // ===== VISITAS =====
+    async function carregarVisitas() { try { showLoad(); const r = await api('visitas'); dados.visitas = r.dados||[]; filtrarVisitas(''); hideLoad(); } catch(e) { hideLoad(); } }
+    function filtrarVisitas(termo) {
+      const f = dados.visitas.filter(v => JSON.stringify(v).toLowerCase().includes(termo.toLowerCase()));
+      const el = document.getElementById('listaVisitas');
+      if (!f.length) { el.innerHTML = '<div class="empty-state">Nenhuma.</div>'; return; }
+      el.innerHTML = f.map(v => {
+        const id = v.ID||v['ID Visita']||'';
+        return '<div class="record"><div class="row"><span class="label">' + (v.Empresa||v.Cliente||'-') + '</span><span class="value">' + fmtData(v['Data Visita']||v.Data) + '</span></div><div class="row"><span class="label">' + (v['Responsável']||'-') + '</span><span class="value"><span class="badge ' + badge(v.Status) + '">' + (v.Status||'Agendada') + '</span></span></div><div class="row"><span class="label">📍 ' + ((v['Endereço']||'-').substring(0,30)) + '</span></div><div class="actions"><button onclick="editarVisita(\'' + id + '\')">✏️</button><button onclick="excluirItem(\'visita\',\'' + id + '\')">❌</button></div></div>';
+      }).join('');
+    }
+    async function salvarVisita() {
+      const obj = { id:document.getElementById('visId').value, Empresa:document.getElementById('visEmpresa').value, 'Data Visita':document.getElementById('visData').value, 'Responsável':document.getElementById('visResp').value, 'Endereço':document.getElementById('visEnd').value, 'Necessidade Levantada':document.getElementById('visNec').value, Status:document.getElementById('visStatus').value, 'Observações Técnicas':document.getElementById('visObs').value };
+      try { showLoad(); await apiPost('salvarVisita', obj); fecharModal('modalVisita'); toast('Visita salva!'); await carregarVisitas(); hideLoad(); } catch(e) { hideLoad(); toast('Erro','error'); }
+    }
+    function editarVisita(id) {
+      const v = dados.visitas.find(i => String(i.ID||i['ID Visita'])===String(id)); if (!v) return;
+      document.getElementById('visId').value = id; document.getElementById('visEmpresa').value = v.Empresa||v.Cliente||'';
+      document.getElementById('visData').value = v['Data Visita']?v['Data Visita'].split('T')[0]:''; document.getElementById('visResp').value = v['Responsável']||'';
+      document.getElementById('visEnd').value = v['Endereço']||''; document.getElementById('visNec').value = v['Necessidade Levantada']||'';
+      document.getElementById('visStatus').value = v.Status||'Agendada'; document.getElementById('visObs').value = v['Observações Técnicas']||''; abrirModal('modalVisita');
+    }
+
+    // ===== PROJETOS =====
+    async function carregarProjetos() { try { showLoad(); const r = await api('projetos'); dados.projetos = r.dados||[]; filtrarProjetos(''); hideLoad(); } catch(e) { hideLoad(); } }
+    function filtrarProjetos(termo) {
+      const f = dados.projetos.filter(p => JSON.stringify(p).toLowerCase().includes(termo.toLowerCase()));
+      const el = document.getElementById('listaProjetos');
+      if (!f.length) { el.innerHTML = '<div class="empty-state">Nenhum.</div>'; return; }
+      el.innerHTML = f.map(p => {
+        const id = p.ID||p['ID Projeto']||'';
+        return '<div class="record"><div class="row"><span class="label">' + (p.Empresa||p.Cliente||'-') + '</span><span class="value"><span class="badge ' + badge(p.Status) + '">' + (p.Status||'Pendente') + '</span></span></div><div class="row"><span class="label">' + (p.Projeto||'-') + '</span><span class="value">👤 ' + (p['Responsável']||'-') + '</span></div><div class="row"><span class="label">⏱ Apr: ' + fmtData(p['Data Aprovação']) + '</span><span class="value">Inst: ' + fmtData(p['Data Instalação']) + '</span></div><div class="actions"><button onclick="editarProjeto(\'' + id + '\')">✏️</button><button onclick="excluirItem(\'projeto\',\'' + id + '\')">❌</button></div></div>';
+      }).join('');
+    }
+    async function salvarProjeto() {
+      const obj = { id:document.getElementById('projId').value, Empresa:document.getElementById('projCli').value, Projeto:document.getElementById('projNome').value, 'Responsável':document.getElementById('projResp').value, 'Equipe Responsável':document.getElementById('projEquipe').value, 'Data Aprovação':document.getElementById('projDataApr').value, 'Data Instalação':document.getElementById('projDataInst').value, Status:document.getElementById('projStatus').value, Observações:document.getElementById('projObs').value };
+      try { showLoad(); await apiPost('salvarProjeto', obj); fecharModal('modalProjeto'); toast('Projeto salvo!'); await carregarProjetos(); hideLoad(); } catch(e) { hideLoad(); toast('Erro','error'); }
+    }
+    function editarProjeto(id) {
+      const p = dados.projetos.find(i => String(i.ID||i['ID Projeto'])===String(id)); if (!p) return;
+      document.getElementById('projId').value = id; document.getElementById('projCli').value = p.Empresa||p.Cliente||'';
+      document.getElementById('projNome').value = p.Projeto||''; document.getElementById('projResp').value = p['Responsável']||'';
+      document.getElementById('projEquipe').value = p['Equipe Responsável']||''; document.getElementById('projDataApr').value = p['Data Aprovação']?p['Data Aprovação'].split('T')[0]:'';
+      document.getElementById('projDataInst').value = p['Data Instalação']?p['Data Instalação'].split('T')[0]:''; document.getElementById('projStatus').value = p.Status||'Pendente';
+      document.getElementById('projObs').value = p.Observações||''; abrirModal('modalProjeto');
+    }
+
+    // ===== EXCLUIR GENÉRICO =====
+    async function excluirItem(tipo, id) {
+      if (!confirm('Excluir este registro?')) return;
+      const actions = { cliente:'excluirCliente', oportunidade:'excluirOportunidade', visita:'excluirVisita', tarefa:'excluirTarefa', projeto:'excluirProjeto', produto:'excluirProduto', proposta:'excluirProposta' };
+      const loaders = { cliente:carregarClientes, oportunidade:carregarOportunidades, visita:carregarVisitas, tarefa:carregarTarefas, projeto:carregarProjetos, produto:carregarProdutos, proposta:carregarPropostas };
+      try { showLoad(); await apiPost(actions[tipo], { id }); toast('Removido!'); await loaders[tipo](); hideLoad(); } catch(e) { hideLoad(); toast('Erro','error'); }
+    }
+
+    // ===== RELATÓRIOS =====
+    function destruirGraficos() { for (const k in chartInstances) { if (chartInstances[k]) chartInstances[k].destroy(); } chartInstances = {}; }
+    async function carregarRelatorios() {
+      try { showLoad();
+        const r = await api('oportunidades'); dados.oportunidades = r.dados||[];
+        const rc = await api('clientes'); dados.clientes = rc.dados||[];
+        destruirGraficos(); setTimeout(() => {
+          const ctx1 = document.getElementById('grafFat'); if (ctx1) chartInstances.fat = new Chart(ctx1, { type:'bar', data:{ labels:dados.oportunidades.slice(0,8).map(o=>o.Cliente||'Sem Nome'), datasets:[{ label:'Faturamento (R$)', data:dados.oportunidades.slice(0,8).map(o=>Number(o['Valor Estimado']||0)), backgroundColor:'#2563eb' }] }, options:{ responsive:true, maintainAspectRatio:false } });
+          const ctx2 = document.getElementById('grafEtapas'); if (ctx2) { const m={}; dados.oportunidades.forEach(o=>{ m[o.Etapa||'Entrada']=(m[o.Etapa||'Entrada']||0)+1 }); chartInstances.etapas = new Chart(ctx2, { type:'doughnut', data:{ labels:Object.keys(m), datasets:[{ data:Object.values(m), backgroundColor:['#2563eb','#059669','#d97706','#dc2626','#8b5cf6','#ec4899','#64748b'] }] }, options:{ responsive:true, maintainAspectRatio:false } }); }
+          const ctx3 = document.getElementById('grafPerf'); if (ctx3) { const m={}; dados.oportunidades.forEach(o=>{ const r=o['Responsável']||'Não Definido'; m[r]=(m[r]||0)+Number(o['Valor Estimado']||0) }); chartInstances.perf = new Chart(ctx3, { type:'bar', data:{ labels:Object.keys(m), datasets:[{ label:'Volume (R$)', data:Object.values(m), backgroundColor:'#059669' }] }, options:{ responsive:true, maintainAspectRatio:false } }); }
+          const ctx4 = document.getElementById('grafOrig'); if (ctx4) { const m={}; dados.clientes.forEach(c=>{ const o=c['Origem do Contato']||'Outros'; m[o]=(m[o]||0)+1 }); chartInstances.orig = new Chart(ctx4, { type:'pie', data:{ labels:Object.keys(m), datasets:[{ data:Object.values(m), backgroundColor:['#2563eb','#059669','#d97706','#dc2626'] }] }, options:{ responsive:true, maintainAspectRatio:false } }); }
+          hideLoad();
+        }, 200);
+      } catch(e) { hideLoad(); }
+    }
+
+    // ================================================================
+    // NOVOS MÓDULOS: PRODUTOS, CONSULTA DE PREÇOS, PROPOSTAS
+    // ================================================================
+
+    // ---- PRODUTOS ----
+    async function carregarProdutos() {
+      try { showLoad(); const r = await api('produtos'); dados.produtos = r.dados||[]; popularCategorias(); filtrarProdutos(''); hideLoad(); } catch(e) { hideLoad(); }
+    }
+    function popularCategorias() {
+      const cats = [...new Set(dados.produtos.map(p => p.Categoria).filter(Boolean))];
+      const sel = document.getElementById('filtroCategoriaProduto');
+      sel.innerHTML = '<option value="">Todas categorias</option>' + cats.map(c => '<option value="' + c + '">' + c + '</option>').join('');
+    }
+    function filtrarProdutos(termo) {
+      const tipo = document.getElementById('filtroTipoProduto').value;
+      const cat = document.getElementById('filtroCategoriaProduto').value;
+      let f = dados.produtos.filter(p => {
+        const mT = JSON.stringify(p).toLowerCase().includes(termo.toLowerCase());
+        const mTipo = !tipo || (p.Tipo||'Padrão') === tipo;
+        const mCat = !cat || p.Categoria === cat;
+        return mT && mTipo && mCat;
+      });
+      const el = document.getElementById('listaProdutos');
+      if (!f.length) { el.innerHTML = '<div class="empty-state">Nenhum produto.</div>'; return; }
+      el.innerHTML = f.map(p => {
+        const id = p.ID||'';
+        const tipo = p.Tipo||'Padrão';
+        const preco = tipo === 'Sob Medida'
+          ? 'R$ ' + Number(p['Preço por Metro']||p.Preco_Metro||0).toLocaleString('pt-BR',{minFraction:2}) + '/m'
+          : 'R$ ' + Number(p['Preço Unitário']||p.Preco_Unitario||0).toLocaleString('pt-BR',{minFraction:2});
+        const tagClasse = tipo === 'Sob Medida' ? 'sob-medida' : 'padrão';
+        return '<div class="record"><div class="row"><span class="label">' + (p.Nome||'-') + ' <span class="tag ' + tagClasse + '">' + tipo + '</span></span><span class="value preco-destaque" style="font-size:1rem;">' + preco + '</span></div><div class="row"><span class="label">' + (p.Categoria||'-') + ' · ' + (p.Unidade||'UN') + '</span><span class="value">' + (p.Fornecedor||'-') + '</span></div><div class="actions"><button onclick="editarProduto(\'' + id + '\')">✏️</button><button onclick="excluirItem(\'produto\',\'' + id + '\')">❌</button></div></div>';
+      }).join('');
+    }
+
+    async function salvarProduto() {
+      const tipo = document.getElementById('proTipo').value;
+      const obj = {
+        id: document.getElementById('proId').value,
+        Nome: document.getElementById('proNome').value,
+        Categoria: document.getElementById('proCategoria').value,
+        Tipo: tipo,
+        'Preço Unitário': tipo === 'Padrão' ? document.getElementById('proPrecoUnit').value : '',
+        'Preço por Metro': tipo === 'Sob Medida' ? document.getElementById('proPrecoMetro').value : '',
+        Unidade: document.getElementById('proUnidade').value,
+        Fornecedor: document.getElementById('proFornecedor').value,
+        Observações: document.getElementById('proObs').value
+      };
+      try { showLoad(); await apiPost('salvarProduto', obj); fecharModal('modalProduto'); toast('Produto salvo!'); await carregarProdutos(); hideLoad(); }
+      catch(e) { hideLoad(); toast('Erro','error'); }
+    }
+    function editarProduto(id) {
+      const p = dados.produtos.find(i => String(i.ID)===String(id)); if (!p) return;
+      document.getElementById('proId').value = id; document.getElementById('proNome').value = p.Nome||'';
+      document.getElementById('proCategoria').value = p.Categoria||'';
+      document.getElementById('proTipo').value = p.Tipo||'Padrão';
+      toggleTipoProduto();
+      document.getElementById('proPrecoUnit').value = p['Preço Unitário']||p.Preco_Unitario||'';
+      document.getElementById('proPrecoMetro').value = p['Preço por Metro']||p.Preco_Metro||'';
+      document.getElementById('proUnidade').value = p.Unidade||'UN';
+      document.getElementById('proFornecedor').value = p.Fornecedor||'';
+      document.getElementById('proObs').value = p.Observações||'';
+      abrirModal('modalProduto');
+    }
+
+    // ---- CONSULTA DE PREÇOS ----
+    function filtrarConsultaPrecos(termo) {
+      if (!termo || termo.length < 2) {
+        document.getElementById('listaConsultaPrecos').innerHTML = '<div class="empty-state">Digite pelo menos 2 caracteres para buscar</div>';
+        return;
+      }
+      const f = dados.produtos.filter(p => {
+        const busca = termo.toLowerCase();
+        return (p.Nome||'').toLowerCase().includes(busca) || (p.Categoria||'').toLowerCase().includes(busca) || (p.Fornecedor||'').toLowerCase().includes(busca);
+      });
+      const el = document.getElementById('listaConsultaPrecos');
+      if (!f.length) { el.innerHTML = '<div class="empty-state">Nenhum produto encontrado para "' + termo + '"</div>'; return; }
+      el.innerHTML = f.map(p => {
+        const tipo = p.Tipo||'Padrão';
+        const preco = tipo === 'Sob Medida'
+          ? 'R$ ' + Number(p['Preço por Metro']||p.Preco_Metro||0).toLocaleString('pt-BR',{minFraction:2}) + ' <span style="font-size:0.75rem;color:var(--text-secondary);">/ metro</span>'
+          : 'R$ ' + Number(p['Preço Unitário']||p.Preco_Unitario||0).toLocaleString('pt-BR',{minFraction:2});
+        const tagClasse = tipo === 'Sob Medida' ? 'sob-medida' : 'padrão';
+        return '<div class="record" style="border-left-color:var(--green);"><div class="row"><span class="label" style="font-size:1rem;font-weight:600;">' + (p.Nome||'-') + ' <span class="tag ' + tagClasse + '">' + tipo + '</span></span></div><div class="row"><span class="label" style="font-size:1.2rem;font-weight:700;color:var(--green);">' + preco + '</span></div><div class="row"><span class="label">' + (p.Categoria||'-') + ' · ' + (p.Unidade||'UN') + '</span><span class="value">' + (p.Fornecedor||'-') + '</span></div></div>';
+      }).join('');
+    }
+
+    // ---- PROPOSTAS ----
+    async function carregarPropostas() {
+      try { showLoad(); const r = await api('propostas'); dados.propostas = r.dados||[]; renderPropostas(); hideLoad(); } catch(e) { hideLoad(); }
+    }
+    function renderPropostas() {
+      const el = document.getElementById('listaPropostas');
+      if (!dados.propostas.length) { el.innerHTML = '<div class="empty-state">Nenhuma proposta ainda.</div>'; return; }
+      el.innerHTML = dados.propostas.sort((a,b) => new Date(b.Data||0) - new Date(a.Data||0)).map(p => {
+        const id = p.ID||'';
+        const itens = (() => { try { return JSON.parse(p.Itens||'[]'); } catch(e) { return []; } })();
+        const total = Number(p['Valor Total']||p.Valor_Total||0);
+        return '<div class="record" style="border-left-color:var(--orange);"><div class="row"><span class="label">' + (p.Cliente||'-') + '</span><span class="value">📅 ' + fmtData(p.Data) + '</span></div><div class="row"><span class="label">Nº ' + id + ' · ' + itens.length + ' itens</span><span class="value preco-destaque">R$ ' + total.toLocaleString('pt-BR',{minFraction:2}) + '</span></div><div class="actions"><button onclick="visualizarProposta(\'' + id + '\')" style="color:var(--accent);">👁️</button><button onclick="excluirItem(\'proposta\',\'' + id + '\')">❌</button></div></div>';
+      }).join('');
+    }
+
+    function visualizarProposta(id) {
+      const p = dados.propostas.find(i => String(i.ID)===String(id));
+      if (!p) return;
+      const itens = (() => { try { return JSON.parse(p.Itens||'[]'); } catch(e) { return []; } })();
+      const total = Number(p['Valor Total']||p.Valor_Total||0);
+      let msg = '📄 *PROPOSTA Nº ' + id + '*\n\n';
+      msg += '*Cliente:* ' + (p.Cliente||'-') + '\n';
+      msg += '*Data:* ' + fmtData(p.Data) + '\n\n';
+      msg += '*ITENS:*\n';
+      itens.forEach((item, i) => {
+        const qtd = item.Tipo === 'Sob Medida' ? (item.Metragem||item.Quantidade||0) + 'm' : (item.Quantidade||0) + 'x';
+        msg += (i+1) + '. ' + (item.Nome||item.Produto||'') + ' — ' + qtd + ' = R$ ' + Number(item.Total||0).toLocaleString('pt-BR',{minFraction:2}) + '\n';
+      });
+      msg += '\n*TOTAL: R$ ' + total.toLocaleString('pt-BR',{minFraction:2}) + '*\n\n';
+      if (p.Observações) msg += '📝 ' + p.Observações + '\n\n';
+      if (confirm(msg + '\nCompartilhar por WhatsApp?')) {
+        window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+      }
+    }
+
+    // ---- NOVA PROPOSTA ----
+    async function carregarNovaProposta() {
+      itensProposta = [];
+      try { showLoad();
+        await Promise.all([
+          api('clientes').then(r => { dados.clientes = r.dados||[]; }),
+          api('produtos').then(r => { dados.produtos = r.dados||[]; })
+        ]);
+        popularSelectClientesProposta();
+        popularSelectProdutosItem();
+        atualizarListaItens();
+        hideLoad();
+      } catch(e) { hideLoad(); }
+    }
+    function popularSelectClientesProposta() {
+      const sel = document.getElementById('propostaCliente');
+      sel.innerHTML = '<option value="">Selecione um cliente...</option>';
+      dados.clientes.forEach(c => {
+        const id = c.ID||c['ID Cliente']||'';
+        sel.innerHTML += '<option value="' + id + '">' + (c.Cliente||c.Empresa||'') + '</option>';
+      });
+    }
+    function popularSelectProdutosItem() {
+      const sel = document.getElementById('itemProduto');
+      sel.innerHTML = '<option value="">Selecione um produto...</option>';
+      dados.produtos.forEach(p => {
+        const id = p.ID||'';
+        const tipo = p.Tipo||'Padrão';
+        const preco = tipo === 'Sob Medida'
+          ? 'R$ ' + Number(p['Preço por Metro']||p.Preco_Metro||0).toLocaleString('pt-BR',{minFraction:2}) + '/m'
+          : 'R$ ' + Number(p['Preço Unitário']||p.Preco_Unitario||0).toLocaleString('pt-BR',{minFraction:2});
+        sel.innerHTML += '<option value="' + id + '">' + (p.Nome||'') + ' (' + preco + ')</option>';
+      });
+    }
+    function onSelectItemProduto() {
+      const id = document.getElementById('itemProduto').value;
+      if (!id) { document.getElementById('itemDetalhes').style.display = 'none'; document.getElementById('itemSemProduto').style.display = 'block'; return; }
+      const p = dados.produtos.find(i => String(i.ID)===String(id));
+      if (!p) return;
+      document.getElementById('itemDetalhes').style.display = 'block';
+      document.getElementById('itemSemProduto').style.display = 'none';
+      const tipo = p.Tipo||'Padrão';
+      const preco = tipo === 'Sob Medida' ? Number(p['Preço por Metro']||p.Preco_Metro||0) : Number(p['Preço Unitário']||p.Preco_Unitario||0);
+      document.getElementById('itemQtdLabel').textContent = tipo === 'Sob Medida' ? 'Metragem (metros)' : 'Quantidade';
+      document.getElementById('itemQtd').value = 1;
+      document.getElementById('itemQtd').step = tipo === 'Sob Medida' ? '0.1' : '1';
+      document.getElementById('itemPreco').value = preco;
+      atualizarPreviewItem();
+    }
+    function atualizarPreviewItem() {
+      const qtd = Number(document.getElementById('itemQtd').value) || 0;
+      const preco = Number(document.getElementById('itemPreco').value) || 0;
+      document.getElementById('itemTotalPreview').textContent = 'R$ ' + (qtd * preco).toLocaleString('pt-BR',{minFraction:2});
+    }
+    document.getElementById('itemQtd')?.addEventListener('input', atualizarPreviewItem);
+    document.getElementById('itemPreco')?.addEventListener('input', atualizarPreviewItem);
+
+    function adicionarItemProposta() {
+      const id = document.getElementById('itemProduto').value;
+      const p = dados.produtos.find(i => String(i.ID)===String(id));
+      if (!p) return;
+      const qtd = Number(document.getElementById('itemQtd').value) || 1;
+      const preco = Number(document.getElementById('itemPreco').value) || 0;
+      itensProposta.push({
+        ID: p.ID,
+        Nome: p.Nome,
+        Tipo: p.Tipo||'Padrão',
+        Quantidade: p.Tipo==='Sob Medida' ? 0 : qtd,
+        Metragem: p.Tipo==='Sob Medida' ? qtd : 0,
+        'Preço Unitário': preco,
+        Total: qtd * preco
+      });
+      fecharModal('modalAddItem');
+      atualizarListaItens();
+    }
+
+    function atualizarListaItens() {
+      const el = document.getElementById('listaItensProposta');
+      if (!itensProposta.length) { el.innerHTML = '<div class="empty-state">Nenhum item adicionado ainda.</div>'; document.getElementById('totalProposta').textContent = 'R$ 0,00'; return; }
+      el.innerHTML = itensProposta.map((item, idx) => {
+        const qtd = item.Tipo === 'Sob Medida' ? item.Metragem + 'm' : item.Quantidade + 'x';
+        return '<div class="item-proposta"><div class="info"><div class="nome">' + (item.Nome||'') + '</div><div class="detalhes">' + qtd + ' × R$ ' + Number(item['Preço Unitário']||0).toLocaleString('pt-BR',{minFraction:2}) + ' <span class="tag ' + (item.Tipo==='Sob Medida'?'sob-medida':'padrão') + '">' + (item.Tipo||'Padrão') + '</span></div></div><div class="total-item">R$ ' + Number(item.Total||0).toLocaleString('pt-BR',{minFraction:2}) + '</div><button class="remove-item" onclick="removerItemProposta(' + idx + ')">✕</button></div>';
+      }).join('');
+      const total = itensProposta.reduce((s, i) => s + Number(i.Total||0), 0);
+      document.getElementById('totalProposta').textContent = 'R$ ' + total.toLocaleString('pt-BR',{minFraction:2});
+    }
+
+    function removerItemProposta(idx) {
+      itensProposta.splice(idx, 1);
+      atualizarListaItens();
+    }
+
+    async function salvarProposta() {
+      const sel = document.getElementById('propostaCliente');
+      if (!sel.value) { toast('Selecione um cliente!', 'error'); return; }
+      if (!itensProposta.length) { toast('Adicione pelo menos um item!', 'error'); return; }
+      const total = itensProposta.reduce((s, i) => s + Number(i.Total||0), 0);
+      const obj = {
+        id: '',
+        'ID Cliente': sel.value,
+        Cliente: sel.options[sel.selectedIndex].text,
+        Data: new Date().toISOString().split('T')[0],
+        Itens: JSON.stringify(itensProposta),
+        'Valor Total': total,
+        Status: 'Ativa',
+        Observações: document.getElementById('propostaObs').value
+      };
+      try {
+        showLoad();
+        await apiPost('salvarProposta', obj);
+        toast('Proposta salva com sucesso! 🎉');
+        voltarPara('propostas');
+        hideLoad();
+      } catch(e) { hideLoad(); toast('Erro ao salvar proposta','error'); }
+    }
+  </script>
+</body>
+</html>
